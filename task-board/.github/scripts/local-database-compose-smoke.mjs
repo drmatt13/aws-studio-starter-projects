@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,16 +9,18 @@ import { fileURLToPath } from "node:url";
 // Test the same Dockerfile, Compose prerequisite and host startup command Studio
 // uses. No exports, AWS credentials, authored dotenv files or user volumes enter
 // this fixture. --cleanup is also run by CI's always() step after cancellation.
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const cleanupOnly = process.argv.slice(2).includes("--cleanup");
 const workflow = /^\d+$/.test(process.env.GITHUB_RUN_ID ?? "") && /^\d+$/.test(process.env.GITHUB_RUN_ATTEMPT ?? "");
 assert.ok(!cleanupOnly || workflow, "Standalone cleanup requires the workflow's exact run ID and attempt.");
 const project = `aws-studio-db-smoke-${workflow ? `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}` : `local-${randomUUID().replaceAll("-", "").slice(0, 12)}`}`;
 const directory = path.join(process.env.RUNNER_TEMP ?? os.tmpdir(), project);
+const root = path.join(directory, "project");
 const ownershipFile = path.join(directory, "fixture.json");
 const volume = `${project}_postgres_data`;
 const env = {
   ...process.env,
+  FRAMEWORK_REPOSITORY_ROOT: root,
   COMPOSE_PROJECT_NAME: project,
   COMPOSE_FILE: path.join(root, "docker-compose.yml"),
   COMPOSE_DISABLE_ENV_FILE: "1",
@@ -60,6 +62,8 @@ function prepare(expected) {
   console.log(JSON.stringify({ composeDatabaseSmoke: { project, status: expected } }));
 }
 function cleanup() {
+  if (!existsSync(ownershipFile)) return;
+  assert.equal(JSON.parse(readFileSync(ownershipFile, "utf8")).project, project);
   compose("down", "--remove-orphans", "--timeout", "5");
   const inspected = run("docker", ["volume", "inspect", "--format", "{{json .Labels}}", volume], { allowFailure: true });
   if (inspected.status === 0) {
@@ -84,19 +88,34 @@ if (cleanupOnly) {
   cleanup();
 } else {
   mkdirSync(directory, { mode: 0o700 });
-  writeFileSync(ownershipFile, JSON.stringify({ project }));
   mkdirSync(env.LOCAL_AWS_CONFIG_DIR);
   try {
+    // Named apps override COMPOSE_PROJECT_NAME. Only use tracked source in an
+    // isolated checkout with the same unique name as the cleanup probes.
+    const tracked = spawnSync("git", ["ls-files", "-z"], { cwd: source, encoding: "utf8" });
+    assert.equal(tracked.status, 0);
+    for (const file of tracked.stdout.split("\0").filter(Boolean)) {
+      assert.ok(lstatSync(path.join(source, file)).isFile());
+      assert.ok(!/(^|\/)\.env(?:\.|$)/.test(file) || /\.(example|template)$/.test(file));
+      cpSync(path.join(source, file), path.join(root, file));
+    }
+    const file = path.join(root, "cdk-app/cdk.json");
+    const settings = JSON.parse(readFileSync(file, "utf8"));
+    settings.context["framework:app"] = project;
+    writeFileSync(file, JSON.stringify(settings, null, 2) + "\n");
+    run("npm", ["ci", "--offline", "--no-audit", "--no-fund"], { inherited: true, timeout: 10 * 60_000 });
     const existing = run("docker", ["ps", "--all", "--quiet", "--filter", `label=com.docker.compose.project=${project}`]);
     assert.equal(existing.stdout.trim(), "", "the smoke test requires a fresh dedicated Compose project");
     assert.notEqual(run("docker", ["volume", "inspect", volume], { allowFailure: true }).status, 0, "the smoke test requires a new PostgreSQL volume");
     const config = JSON.parse(compose("config", "--format", "json").stdout);
     assert.equal(config.name, project);
+    writeFileSync(ownershipFile, JSON.stringify({ project }));
     for (const expected of ["initialized", "verified"]) prepare(expected);
 
     const services = run("docker", ["ps", "--all", "--filter", `label=com.docker.compose.project=${project}`, "--format", '{{.Label "com.docker.compose.service"}}']).stdout.trim().split(/\r?\n/).sort();
     assert.deepEqual(services, ["postgres", "prisma-verify"], "database preflight must not launch application or maintenance services");
   } finally {
-    cleanup();
+    if (existsSync(ownershipFile)) cleanup();
+    else rmSync(directory, { recursive: true, force: true });
   }
 }
