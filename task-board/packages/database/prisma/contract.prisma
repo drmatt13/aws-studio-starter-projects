@@ -1,0 +1,117 @@
+// use prisma-8
+
+// The application data contract. This is the source of truth for the schema:
+// `prisma contract emit` generates the client artifacts from it, and
+// `prisma migration plan` turns changes to it into on-disk migrations.
+model User {
+  id         Uuid                                                        @id(map: "users_pkey") @default(uuid())
+  cognitoSub String                                                      @map("cognito_sub")
+  email      String
+  firstName  String                                                      @map("first_name")
+  lastName   String                                                      @map("last_name")
+  createdAt  TimestamptzString(6)                                        @default(now()) @map("created_at")
+  updatedAt  temporal.timestamptzString(6, onCreate: now, onUpdate: now) @map("updated_at")
+
+  @@index([cognitoSub], map: "users_cognito_sub_key", unique: true)
+  @@index([email], map: "users_email_key", unique: true)
+  @@map("users")
+}
+
+/// A project's members hold one role each. Grants on the values apply to the
+/// project and to every model that inherits its scope (`from: project`).
+/// @access(seeConfidential: [OWNER, MANAGER])
+enum ProjectRole {
+  /// @access(...MANAGER)
+  OWNER       = "OWNER"
+  /// @access(...CONTRIBUTOR, delete)
+  MANAGER     = "MANAGER"
+  /// @access(...VIEWER, create, update)
+  CONTRIBUTOR = "CONTRIBUTOR"
+  /// @access(read)
+  VIEWER      = "VIEWER"
+}
+
+enum MembershipStatus {
+  INVITED   = "INVITED"
+  ACTIVE    = "ACTIVE"
+  SUSPENDED = "SUSPENDED"
+}
+
+enum TaskStatus {
+  TODO        = "TODO"
+  IN_PROGRESS = "IN_PROGRESS"
+  BLOCKED     = "BLOCKED"
+  DONE        = "DONE"
+}
+
+enum TaskPriority {
+  LOW    = "LOW"
+  MEDIUM = "MEDIUM"
+  HIGH   = "HIGH"
+  URGENT = "URGENT"
+}
+
+/// @access(roles: members[status=ACTIVE].role)
+/// @access(read: isMe(ownerId))
+/// @access(command createOwnedProject, create(name, description): owner)
+/// @access(command archiveOwnedProject, update(archived): owner)
+/// @access(command deleteOwnedProject, delete: owner)
+model Project {
+  id          Uuid                                                        @id(map: "projects_pkey") @default(uuid())
+  /// @access(readonly)
+  ownerId     Uuid                                                        @map("owner_id")
+  owner       User                                                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  archived    Boolean                                                     @default(false)
+  createdAt   TimestamptzString(6)                                        @default(now()) @map("created_at")
+  updatedAt   temporal.timestamptzString(6, onCreate: now, onUpdate: now) @map("updated_at")
+  members     ProjectMember[]
+  tasks       Task[]
+
+  @@index([ownerId], map: "projects_owner_id_idx")
+  @@map("projects")
+}
+
+/// Who belongs to a project, and the role their ACTIVE membership grants there.
+/// Members are added by the server; the project's managers may remove them.
+/// @access(from: project, only: [read, delete])
+model ProjectMember {
+  projectId Uuid                                                        @map("project_id")
+  project   Project                                                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    Uuid                                                        @map("user_id")
+  user      User                                                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      ProjectRole                                                 @default(VIEWER)
+  status    MembershipStatus                                            @default(ACTIVE)
+  createdAt TimestamptzString(6)                                        @default(now()) @map("created_at")
+  updatedAt temporal.timestamptzString(6, onCreate: now, onUpdate: now) @map("updated_at")
+
+  @@id([projectId, userId], map: "project_members_pkey")
+  @@index([userId], map: "project_members_user_id_idx")
+  @@map("project_members")
+}
+
+/// Tasks inherit the project's scope: each member's role decides what they may
+/// do. A confidential task is hidden from anyone whose role lacks seeConfidential.
+/// @access(from: project)
+/// @access(deny read: confidential == true && !seeConfidential)
+model Task {
+  id            Uuid                                                        @id(map: "tasks_pkey") @default(uuid())
+  projectId     Uuid                                                        @map("project_id")
+  project       Project                                                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title         String
+  details       String?
+  status        TaskStatus                                                  @default(TODO)
+  priority      TaskPriority                                                @default(MEDIUM)
+  confidential  Boolean                                                     @default(false)
+  /// @access(readonly)
+  completedAt   TimestamptzString(6)?                                       @map("completed_at")
+  /// @access(serverOnly)
+  internalNotes String?                                                     @map("internal_notes")
+  createdAt     TimestamptzString(6)                                        @default(now()) @map("created_at")
+  updatedAt     temporal.timestamptzString(6, onCreate: now, onUpdate: now) @map("updated_at")
+
+  @@index([projectId], map: "tasks_project_id_idx")
+  @@index([projectId, status], map: "tasks_project_id_status_idx")
+  @@map("tasks")
+}

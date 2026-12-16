@@ -1,0 +1,6 @@
+import { withLocalReplay } from "aws-studio/runtime/event-replay";
+
+export const {{handler}} = withLocalReplay(async (event, _context) => {
+  // Implement event handling. Use the trigger's AWS event type when it is known.
+  return event;
+});

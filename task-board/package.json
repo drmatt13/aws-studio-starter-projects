@@ -1,0 +1,100 @@
+{
+  "version": "1.0.0",
+  "name": "task-board",
+  "author": "Matthew Sweeney",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "engines": {
+    "node": ">=24.22.2 <25",
+    "npm": ">=11.19.1 <12"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24.22.2 <25",
+      "onFail": "warn"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.19.1 <12",
+      "onFail": "warn"
+    }
+  },
+  "scripts": {
+    "postinstall": "npm --workspace @repo/database run generate",
+    "dev:containers": "aws-studio dev",
+    "dev:client": "npm --workspace client-app run dev",
+    "dev:request": "aws-studio dev:request",
+    "replay:list": "aws-studio replay:list",
+    "replay:redrive": "aws-studio replay:redrive",
+    "contract": "aws-studio contract",
+    "contract:prepare": "aws-studio contract",
+    "framework:generate": "aws-studio framework:generate",
+    "framework:check": "aws-studio framework:check",
+    "workflows:inspect": "aws-studio workflows:inspect",
+    "agents:inspect": "aws-studio agents:inspect",
+    "agents:smoke": "aws-studio agents:smoke",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen:check": "graphql-codegen --config codegen.ts --check",
+    "contract:check": "aws-studio verify",
+    "test": "npm test --workspaces --if-present",
+    "lockfile:check": "aws-studio lockfile:check",
+    "verify": "aws-studio project:verify",
+    "verify:offline": "aws-studio project:verify",
+    "export:cdk-outputs": "aws-studio export:cdk-outputs",
+    "task:cloud": "aws-studio task:cloud",
+    "db:migrate:cloud": "aws-studio db:migrate:cloud",
+    "deploy:resources": "aws-studio deploy",
+    "deploy:status": "aws-studio deploy:status",
+    "infrastructure:identity": "aws-studio infrastructure:identity",
+    "destroy:resources": "aws-studio destroy",
+    "contract:record": "aws-studio record",
+    "dev": "aws-studio dev",
+    "build": "npm --workspace client-app run build",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "awsStudio": {
+    "database": {
+      "seedTestUser": "packages/database/scripts/seed-test-user-cli.ts",
+      "pruneCognitoOrphans": "packages/database/scripts/prune-cognito-orphans-cli.ts"
+    }
+  },
+  "workspaces": [
+    "client-app",
+    "cdk-app",
+    "compute",
+    "compute/*/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@graphql-codegen/cli": "^7.4.6",
+    "@graphql-codegen/schema-ast": "^6.1.1",
+    "@hono/node-server": "1.19.15",
+    "esbuild": "0.28.2",
+    "hono": "4.13.13",
+    "json-schema-to-typescript": "^15.0.4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "npm@11.19.1",
+  "overrides": {
+    "@hono/node-server": "1.19.15",
+    "@prisma/cli-engine": "0.6.2",
+    "@prisma/orm-postgres": "8.0.0-rc.14",
+    "deepmerge-ts": "8.0.2",
+    "hono": "4.13.13",
+    "lodash": "4.18.1",
+    "valibot": "1.4.2",
+    "vite": "8.2.4",
+    "zod@^4.0.0": "4.6.7"
+  },
+  "allowScripts": {
+    "workerd@1.20260901.1": true,
+    "fsevents": false,
+    "esbuild@0.28.2": true
+  },
+  "dependencies": {
+    "@smithy/shared-ini-file-loader": "4.7.2",
+    "aws-studio": "file:vendor/aws-studio-1.0.0.tgz"
+  }
+}

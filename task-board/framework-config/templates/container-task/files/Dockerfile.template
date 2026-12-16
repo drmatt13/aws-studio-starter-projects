@@ -1,0 +1,15 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /workspace
+
+# Both local and AWS builds use the repository root and its workspace lockfile.
+COPY . .
+RUN npm ci
+RUN npm run build --workspace @repo/{{id}}
+
+FROM node:24-bookworm-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build /workspace/{{directory}}/dist ./dist
+COPY --from=build /workspace/{{directory}}/package.json ./package.json
+USER node
+CMD ["node", "dist/index.js"]

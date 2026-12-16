@@ -1,0 +1,24 @@
+{
+  "name": "sgn-in",
+  "version": "1.0.0",
+  "description": "A Lambda function to handle user sign-in.",
+  "main": "index.ts",
+  "repository": "",
+  "author": "Matthew Sweeney",
+  "license": "UNLICENSED",
+  "scripts": {
+    "lint": "eslint '*.ts' --quiet --fix",
+    "compile": "tsc",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.0.0",
+    "aws-studio": "*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.161",
+    "@types/node": "^24.12.4",
+    "typescript": "^5.9.3"
+  }
+}

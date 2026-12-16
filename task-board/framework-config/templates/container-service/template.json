@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "container-service",
+  "kind": "service",
+  "localReplay": false
+}

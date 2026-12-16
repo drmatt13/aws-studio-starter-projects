@@ -1,0 +1,8 @@
+{
+  "sha256:af8e1ae51013b0447b2f85c0f7c70ef04b729d14f06917c0ce7a147162eabbfb": "query GetCurrentUser { currentUser { email firstName id lastName updatedAt } }",
+  "sha256:40d716b767bb51cf495181bd9f0c8d2287e91d02b3ebaebe05267fa8726788c3": "mutation UpdateCurrentUser($data: UpdateCurrentUserInput!) { updateCurrentUser(data: $data) { user { email firstName id lastName updatedAt } } }",
+  "sha256:2441f4a33b4ee151e08ddd86c6b409a6064ce991fb38eee1afcd2ed21679b874": "fragment ProjectSummary on Project { archived description id name updatedAt } query Projects { projects { ...ProjectSummary } }",
+  "sha256:e3e3d6681a0501beeda2899084075d299ff3c9dc20bcdd95859c74ee0ace2db7": "fragment ProjectSummary on Project { archived description id name updatedAt } mutation CreateProject($data: CreateProjectInput!) { createProject(data: $data) { project { ...ProjectSummary } } }",
+  "sha256:2563cfc04181eb7988882253fe57907d5d8ab2adfd1bf2edc19493a20962d9f2": "fragment ProjectSummary on Project { archived description id name updatedAt } mutation SetProjectArchived($archived: Boolean!, $id: ID!) { setProjectArchived(id: $id, archived: $archived) { project { ...ProjectSummary } } }",
+  "sha256:3f94ccdab2a1444ca2384d1deb0ee0260593841e91548ddbaad54b8e843d8540": "mutation DeleteProject($id: ID!) { deleteProject(id: $id) { deletedId } }"
+}

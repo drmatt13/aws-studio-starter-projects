@@ -1,0 +1,13 @@
+{
+  "name": "@repo/{{id}}",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "aws-studio": "*",
+    "@repo/models": "*",
+    "@langchain/core": "{{version:@langchain/core}}",
+    "zod": "{{version:zod}}"
+  }
+}

@@ -1,0 +1,6 @@
+import type { APIGatewayProxyEvent } from "aws-lambda";
+import { jsonResponse } from "aws-studio/runtime/http";
+
+export const {{handler}} = async (_event: APIGatewayProxyEvent) => {
+  return jsonResponse(200, { message: "Ready" });
+};

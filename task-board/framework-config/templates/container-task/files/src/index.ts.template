@@ -1,0 +1,16 @@
+export type Input = Record<string, unknown>;
+
+function readInput(): Input {
+  const input: unknown = JSON.parse(process.env.FRAMEWORK_TASK_INPUT ?? "{}");
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error("Task input must be an object.");
+  }
+  return input as Input;
+}
+
+async function main(_input: Input): Promise<void> {
+  // Implement run-to-completion work. Throw to report failure.
+  console.log("Task completed");
+}
+
+await main(readInput());

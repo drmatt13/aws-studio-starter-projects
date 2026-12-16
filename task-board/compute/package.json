@@ -1,0 +1,17 @@
+{
+  "name": "@repo/compute",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/database": "*",
+    "aws-studio": "*"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.161",
+    "@types/node": "^24.12.4",
+    "typescript": "^5.9.3"
+  }
+}

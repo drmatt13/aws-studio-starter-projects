@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "container-task/legacy-javascript",
+  "kind": "task",
+  "localReplay": false
+}

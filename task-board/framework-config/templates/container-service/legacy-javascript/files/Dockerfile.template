@@ -1,0 +1,6 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY {{directory}}/index.mjs ./index.mjs
+USER node
+EXPOSE {{port}}
+CMD ["node", "index.mjs"]

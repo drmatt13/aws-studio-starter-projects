@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "agent/model",
+  "kind": "agent",
+  "localReplay": false
+}

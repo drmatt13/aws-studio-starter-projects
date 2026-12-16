@@ -1,0 +1,6 @@
+import { tool } from "aws-studio/runtime/tools";
+import { contract } from "./contract";
+
+export const {{handler}} = tool(contract, async (input) => ({
+  message: input.message,
+}));

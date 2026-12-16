@@ -1,0 +1,5 @@
+# App services may be authored here or customized in docker-compose.override.yml.
+include:
+  - path: ./node_modules/aws-studio/dev/compose.yml
+    project_directory: .
+  - docker-compose.services.yml

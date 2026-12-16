@@ -1,0 +1,11 @@
+{
+  "name": "@repo/{{id}}",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "aws-studio": "*",
+    "zod": "{{version:zod}}"
+  }
+}

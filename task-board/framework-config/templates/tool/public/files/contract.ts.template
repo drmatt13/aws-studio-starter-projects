@@ -1,0 +1,7 @@
+import { z } from "zod";
+
+export const contract = {
+  description: "Return the supplied message.",
+  request: z.object({ message: z.string().min(1).max(8000) }),
+  response: z.object({ message: z.string() }),
+} as const;

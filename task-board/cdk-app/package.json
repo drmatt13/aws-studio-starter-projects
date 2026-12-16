@@ -1,0 +1,31 @@
+{
+  "name": "cdk-app",
+  "version": "1.0.0",
+  "author": "Matthew Sweeney",
+  "license": "UNLICENSED",
+  "bin": {
+    "cdk-app": "bin/app.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "cdk": "cdk",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test --test-concurrency=4 test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.12.4",
+    "aws-cdk": "^2.1146.0",
+    "esbuild": "0.28.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudfront-keyvaluestore": "3.1149.0",
+    "@aws-sdk/signature-v4a": "3.1138.0",
+    "@repo/database": "*",
+    "aws-studio": "*",
+    "aws-cdk-lib": "^2.274.0",
+    "constructs": "^10.6.0"
+  }
+}

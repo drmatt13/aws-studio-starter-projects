@@ -1,0 +1,6 @@
+import { authenticated } from "aws-studio/runtime/auth";
+import { jsonResponse } from "aws-studio/runtime/http";
+
+export const {{handler}} = authenticated(async (_event, session) => {
+  return jsonResponse(200, { message: "Ready", userId: session.payload.sub });
+});

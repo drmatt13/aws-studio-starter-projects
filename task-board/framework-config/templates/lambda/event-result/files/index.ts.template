@@ -1,0 +1,7 @@
+export interface Input {
+  readonly message?: string;
+}
+
+export const {{handler}} = async (input: Input) => ({
+  message: input.message ?? "Ready",
+});

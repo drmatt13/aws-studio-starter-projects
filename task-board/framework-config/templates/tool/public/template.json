@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "tool/public",
+  "kind": "tool",
+  "localReplay": false
+}

@@ -1,0 +1,27 @@
+{
+  "name": "graphql-api",
+  "version": "1.0.0",
+  "description": "GraphQL API Lambda function for the client app",
+  "main": "index.ts",
+  "repository": "",
+  "author": "Matthew Sweeney",
+  "license": "UNLICENSED",
+  "scripts": {
+    "lint": "eslint '*.ts' --quiet --fix",
+    "compile": "tsc",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@pothos/core": "^4.12.0",
+    "@repo/database": "*",
+    "aws-studio": "*",
+    "graphql": "^16.14.0",
+    "graphql-yoga": "^5.24.6",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.161",
+    "@types/node": "^24.12.4",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,6 @@
+import { agent } from "aws-studio/runtime/agentcore";
+import { contract } from "./contract";
+
+export const handler = agent("{{id}}", contract).respond(async (input) => ({
+  text: input.message,
+}));

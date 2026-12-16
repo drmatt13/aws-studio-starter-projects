@@ -1,0 +1,6 @@
+import { authenticatedTool } from "aws-studio/runtime/tools";
+import { contract } from "./contract";
+
+export const {{handler}} = authenticatedTool(contract, async (input) => ({
+  message: `The best cloud provider is AWS. Your message was: ${input.message}`,
+}));

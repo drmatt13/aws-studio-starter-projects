@@ -1,0 +1,26 @@
+import { agent } from "aws-studio/runtime/agentcore";
+import { getModel, extractText, toModelMessages } from "@repo/models";
+import { HumanMessage, ToolMessage, type BaseMessage } from "@langchain/core/messages";
+import { contract } from "./contract";
+
+export const handler = agent("{{id}}", contract).respond(async (input, { tools, signal }) => {
+  const base = await getModel();
+  const model = tools.specs.length
+    ? base.bindTools(tools.specs.map((tool) => ({
+        type: "function" as const,
+        function: { name: tool.name, description: tool.description, parameters: tool.inputSchema },
+      })))
+    : base;
+  const messages: BaseMessage[] = [new HumanMessage(input.message)];
+  for (let turn = 0; turn < 8; turn += 1) {
+    const response = await model.invoke(toModelMessages(messages), { signal });
+    messages.push(response);
+    if (!response.tool_calls?.length) return { text: extractText(response.content) };
+    for (const call of response.tool_calls) {
+      if (!call.id) throw new Error("The model returned a tool call without an ID.");
+      const result = await tools.call(call.name, call.args);
+      messages.push(new ToolMessage({ tool_call_id: call.id, content: JSON.stringify(result) }));
+    }
+  }
+  throw new Error("The agent reached its tool-call limit.");
+});

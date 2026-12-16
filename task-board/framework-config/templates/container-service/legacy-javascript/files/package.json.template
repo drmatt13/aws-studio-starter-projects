@@ -1,0 +1,7 @@
+{
+  "name": "@repo/{{id}}",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch index.mjs"
+  }
+}

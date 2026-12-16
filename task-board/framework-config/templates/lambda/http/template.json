@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "lambda/http",
+  "kind": "lambda",
+  "localReplay": false
+}

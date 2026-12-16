@@ -1,0 +1,6 @@
+import type { APIGatewayProxyWebsocketEventV2 } from "aws-lambda";
+
+export const {{handler}} = async (_event: APIGatewayProxyWebsocketEventV2) => ({
+  statusCode: 200,
+  body: "Ready",
+});

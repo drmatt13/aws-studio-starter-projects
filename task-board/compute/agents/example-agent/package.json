@@ -1,0 +1,13 @@
+{
+  "name": "@repo/example-agent",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": {
+    "@langchain/core": "^1.2.9",
+    "@langchain/langgraph": "^1.4.13",
+    "aws-studio": "*",
+    "@repo/models": "*",
+    "zod": "^4.4.3"
+  }
+}

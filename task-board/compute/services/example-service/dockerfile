@@ -1,0 +1,38 @@
+# Keep both Node stages on the same reviewed multi-platform digest.
+FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS build
+WORKDIR /workspace
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
+
+# Copy the whole monorepo so npm workspaces can see shared packages.
+# The build context is the repository root for both docker-compose and the
+# CDK image asset, so the workspace paths below resolve in either case.
+COPY . .
+
+# Install all workspace dependencies from the root lockfile.
+RUN npm ci
+
+# If a shared package this service uses needs its own build step, add a line
+# like one of these. This service uses no database code, so it needs no
+# generated Prisma client beyond what the root install already produces.
+#
+# RUN npm run build --workspace @repo/<my-shared-package>
+# RUN npm run generate --workspace @repo/<my-shared-package>
+
+# Build the ECS service itself.
+RUN npm run build --workspace @repo/example-service
+
+
+FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+
+# Copy the built service.
+COPY --from=build /workspace/compute/services/example-service/dist ./dist
+COPY --from=build /workspace/compute/services/example-service/package.json ./package.json
+
+EXPOSE 5000
+
+CMD ["npm", "run", "start"]

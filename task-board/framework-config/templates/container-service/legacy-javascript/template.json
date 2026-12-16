@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "container-service/legacy-javascript",
+  "kind": "service",
+  "localReplay": false
+}

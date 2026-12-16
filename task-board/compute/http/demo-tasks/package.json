@@ -1,0 +1,21 @@
+{
+  "name": "demo-tasks",
+  "version": "1.0.0",
+  "description": "Demo board task commands, each authorized by the Access Graph.",
+  "main": "index.ts",
+  "author": "Matthew Sweeney",
+  "license": "UNLICENSED",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/database": "*",
+    "aws-studio": "*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.161",
+    "@types/node": "^24.12.4",
+    "typescript": "^5.9.3"
+  }
+}

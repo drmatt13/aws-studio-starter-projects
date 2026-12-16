@@ -1,0 +1,12 @@
+{
+  "starters": [
+    {
+      "id": "task-board",
+      "name": "Task Board",
+      "description": "Full-stack React app with authentication, GraphQL, PostgreSQL and AWS infrastructure.",
+      "directory": "task-board",
+      "minimumStudio": "1.0.0",
+      "protocol": 1
+    }
+  ]
+}

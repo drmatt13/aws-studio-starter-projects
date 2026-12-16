@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "container-task",
+  "kind": "task",
+  "localReplay": false
+}

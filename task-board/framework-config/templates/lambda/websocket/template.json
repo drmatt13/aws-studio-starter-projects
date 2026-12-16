@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "lambda/websocket",
+  "kind": "lambda",
+  "localReplay": false
+}

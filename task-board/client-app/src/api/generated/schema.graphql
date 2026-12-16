@@ -1,0 +1,101 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+input CreateProjectInput {
+  description: String
+  name: String!
+}
+
+type CreateProjectPayload {
+  project: Project!
+}
+
+type CurrentUser {
+  email: String!
+  firstName: String!
+  id: ID!
+  lastName: String!
+  updatedAt: String!
+}
+
+type DeleteProjectPayload {
+  deletedId: ID!
+}
+
+type Mutation {
+  createProject(data: CreateProjectInput!): CreateProjectPayload!
+  deleteProject(id: ID!): DeleteProjectPayload!
+  setProjectArchived(archived: Boolean!, id: ID!): SetProjectArchivedPayload!
+  updateCurrentUser(data: UpdateCurrentUserInput!): UpdateCurrentUserPayload!
+  updateTask(data: UpdateTaskInput!, id: ID!, projectId: ID!): UpdateTaskPayload!
+}
+
+type Project {
+  archived: Boolean!
+  createdAt: String!
+  description: String
+  id: ID!
+  name: String!
+  updatedAt: String!
+}
+
+type Query {
+  currentUser: CurrentUser!
+  projects: [Project!]!
+  taskCount(projectId: ID!): Int!
+  tasks(limit: Int, offset: Int, projectId: ID!): [Task!]!
+}
+
+type SetProjectArchivedPayload {
+  project: Project!
+}
+
+type Task {
+  completedAt: String
+  confidential: Boolean!
+  createdAt: String!
+  details: String
+  id: ID!
+  priority: TaskPriority!
+  projectId: ID!
+  status: TaskStatus!
+  title: String!
+  updatedAt: String!
+}
+
+enum TaskPriority {
+  HIGH
+  LOW
+  MEDIUM
+  URGENT
+}
+
+enum TaskStatus {
+  BLOCKED
+  DONE
+  IN_PROGRESS
+  TODO
+}
+
+input UpdateCurrentUserInput {
+  firstName: String
+  lastName: String
+}
+
+type UpdateCurrentUserPayload {
+  user: CurrentUser!
+}
+
+input UpdateTaskInput {
+  confidential: Boolean
+  details: String
+  priority: TaskPriority
+  status: TaskStatus
+  title: String
+}
+
+type UpdateTaskPayload {
+  task: Task
+}

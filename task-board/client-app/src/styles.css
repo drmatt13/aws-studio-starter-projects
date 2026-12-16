@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* Theme follows the `.dark` class that ThemeToggle writes onto <html>, so an
+   explicit choice beats the OS preference instead of fighting it. */
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(:root:not(.dark), :root:not(.dark) *));
+
+/* Keep the brand washes distinct from the colors that communicate actions,
+   focus, and status. The canvas, cards, and inset surfaces each have a role. */
+@theme {
+  --color-brand: oklch(0.63 0.226 25); /* TanStack coral  ~#ff4154 */
+  --color-brand-2: oklch(0.77 0.166 62); /* TanStack amber  ~#ff9f1c */
+  --color-brand-3: oklch(0.62 0.16 285); /* cool counterweight        */
+  --color-accent: #963845;
+  --color-action: #71363e;
+  --color-action-hover: #5b2933;
+  --color-selection: #f5e6e8;
+
+  --color-canvas: #f6f4f1;
+  --color-surface: #fff;
+  --color-inset: #f4f0ed;
+  --color-line: #e3dbd7;
+  --color-control-line: #948582;
+  --color-focus: #655087;
+  --color-ink: #29252a;
+  --color-muted: #665d62;
+
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 16px 40px -18px
+    oklch(0 0 0 / 0.25);
+  --shadow-card-light: 0 1px 2px #38252b08, 0 14px 34px -22px #38252b40;
+}
+
+:root {
+  --auth-coral: 13%;
+  --auth-amber: 14%;
+  --auth-violet: 9%;
+  --app-coral: 6%;
+  --success-ink: #215843;
+  --success-surface: #eaf5ef;
+  --danger-ink: #902f3b;
+  --danger-surface: #faecec;
+  --warning-ink: #73480d;
+  --warning-surface: #faf0df;
+  --info-ink: #345678;
+  --info-surface: #ebf2f9;
+}
+
+.dark {
+  --auth-coral: 26%;
+  --auth-amber: 24%;
+  --auth-violet: 15%;
+  --app-coral: 11%;
+  --color-accent: oklch(0.78 0.15 30);
+  --color-canvas: oklch(0.18 0.008 70);
+  --color-surface: oklch(0.23 0.009 70);
+  --color-inset: color-mix(in oklab, var(--color-ink) 5%, transparent);
+  --color-line: oklch(0.32 0.01 70);
+  --color-ink: oklch(0.96 0.004 85);
+  --color-muted: oklch(0.71 0.011 75);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -18px
+    oklch(0 0 0 / 0.6);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+  }
+
+  ::selection {
+    @apply bg-brand/20;
+  }
+
+  :root:not(.dark) :where(a, button, input, textarea, select):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  :root:not(.dark) input[type="checkbox"] {
+    accent-color: var(--color-accent);
+  }
+}
+
+@layer components {
+  /* The first screen anyone sees. A soft field of TanStack light over the
+     canvas -- three radial washes, no images, retinted by the tokens above. */
+  .auth-stage {
+    @apply relative flex min-h-dvh flex-col items-center justify-center gap-7 px-5 py-12;
+    background:
+      radial-gradient(
+        58rem 38rem at 6% -14%,
+        color-mix(in oklab, var(--color-brand) var(--auth-coral), transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        50rem 34rem at 98% 2%,
+        color-mix(in oklab, var(--color-brand-2) var(--auth-amber), transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        46rem 34rem at 50% 114%,
+        color-mix(in oklab, var(--color-brand-3) var(--auth-violet), transparent),
+        transparent 62%
+      ),
+      var(--color-canvas);
+  }
+
+  /* Same light, dialled right down, so signed-in pages read as the same app. */
+  .app-stage {
+    @apply min-h-dvh;
+    background:
+      radial-gradient(
+        54rem 30rem at 50% -18%,
+        color-mix(in oklab, var(--color-brand) var(--app-coral), transparent),
+        transparent 65%
+      ),
+      var(--color-canvas);
+  }
+
+  .auth-card {
+    @apply relative w-full overflow-hidden rounded-2xl border border-line bg-surface/85 p-7 shadow-card backdrop-blur-xl sm:p-8;
+    @apply light:bg-surface/95 light:shadow-card-light;
+  }
+
+  /* The one flourish: a brand hairline caught along the top edge. */
+  .auth-card::before {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 top-0 h-px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-brand),
+      var(--color-brand-2),
+      transparent
+    );
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface p-6 shadow-card light:shadow-card-light;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[0.8125rem] font-medium text-ink/85;
+  }
+
+  /* 16px under sm keeps iOS from zooming the viewport on focus. */
+  .field {
+    @apply w-full rounded-lg border px-3 py-2.5 text-base transition sm:text-sm;
+    @apply light:border-control-line light:bg-surface light:placeholder:text-muted light:focus:border-focus light:focus-visible:border-transparent;
+    @apply dark:border-line dark:bg-canvas/70 dark:shadow-xs dark:outline-none dark:placeholder:text-muted/70;
+    @apply dark:focus:border-brand/55 dark:focus:bg-surface dark:focus:ring-4 dark:focus:ring-brand/15;
+    @apply disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .compact-field {
+    @apply light:bg-surface light:placeholder:text-muted light:inset-ring light:inset-ring-control-line;
+    @apply light:focus:inset-ring-focus light:focus-visible:inset-ring-transparent light:disabled:cursor-not-allowed light:disabled:opacity-55;
+  }
+
+  .alert {
+    @apply rounded-lg border px-3 py-2.5 text-sm;
+  }
+  .alert-ok {
+    @apply dark:border-emerald-600/25 dark:bg-emerald-500/10 dark:text-emerald-300;
+  }
+  .alert-bad {
+    @apply dark:border-red-600/25 dark:bg-red-500/10 dark:text-red-300;
+  }
+  .alert-info,
+  .alert-warn {
+    @apply dark:border-amber-600/30 dark:bg-amber-500/10 dark:text-amber-300;
+  }
+
+  :root:not(.dark) :is(.alert-ok, .chip-ok) {
+    color: var(--success-ink);
+    background: var(--success-surface);
+  }
+  :root:not(.dark) :is(.alert-bad, .chip-bad) {
+    color: var(--danger-ink);
+    background: var(--danger-surface);
+  }
+  :root:not(.dark) :is(.alert-warn, .chip-warn) {
+    color: var(--warning-ink);
+    background: var(--warning-surface);
+  }
+  :root:not(.dark) .alert-info {
+    color: var(--info-ink);
+    background: var(--info-surface);
+  }
+  :root:not(.dark) .alert {
+    border-color: color-mix(in oklab, currentColor 25%, transparent);
+  }
+
+  .link {
+    @apply font-medium text-accent underline-offset-4 transition hover:underline light:underline light:decoration-accent/55 light:hover:decoration-accent;
+  }
+}

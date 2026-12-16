@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "lambda/event-result",
+  "kind": "lambda",
+  "localReplay": false
+}

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "lambda/python",
+  "kind": "lambda",
+  "localReplay": false
+}

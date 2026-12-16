@@ -1,0 +1,2 @@
+# Check out every text file with LF, matching each starter.
+* text=auto eol=lf
