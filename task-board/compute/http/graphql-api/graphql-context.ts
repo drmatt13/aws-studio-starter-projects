@@ -18,7 +18,7 @@ export function createGraphQLContext(session: AuthenticatedCognitoSession, datab
   const context: GraphQLContext = {
     session,
     database,
-    access: createGraphQLAccessContext(database.access.forRequest(), async () => ({
+    access: createGraphQLAccessContext(() => database.access.forRequest(), async () => ({
       id: await requireCurrentUserId(context),
     })),
   };
