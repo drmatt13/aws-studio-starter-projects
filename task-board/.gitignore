@@ -90,7 +90,7 @@ typings/
 
 # Output of 'npm pack'
 *.tgz
-!/vendor/aws-studio-1.0.0.tgz
+!/vendor/aws-studio-1.1.0.tgz
 
 # Yarn Integrity file
 .yarn-integrity
