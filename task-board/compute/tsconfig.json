@@ -9,6 +9,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["http/**/*.ts", "websocket/**/*.ts", "events/**/*.ts", "tools/**/*.ts"],
+  "include": ["http/**/*.ts", "websocket/**/*.ts", "events/**/*.ts", "tools/**/*.ts", "custom-resources/**/*.ts"],
   "exclude": ["**/node_modules", "**/dist"]
 }

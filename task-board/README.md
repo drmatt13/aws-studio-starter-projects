@@ -21,3 +21,38 @@ for the full verification procedure. Project uses the Access Graph binding and
 retains owner predicates on reads and writes. Project mutations use named owner
 commands inside the repository transaction. Membership still controls Task and
 ProjectMember access for owners and other members.
+
+## Local PostgreSQL and test sign-in
+
+PostgreSQL uses temporary memory. Stopping or replacing the database container
+clears local rows. Save any data you need before stopping. Existing Docker volumes
+are left detached. There is no automatic capture or restore.
+
+1. Review the development pool and profile. Set LOCAL_TEST_USER_EMAIL and
+   LOCAL_TEST_USER_PASSWORD in **Input parameters and secrets → testUser**.
+   Studio generates one private password on first file creation. For a manual
+   setup, choose a password that meets the pool policy. A development deployment
+   supplies the password through its Secrets Manager ARN. Older exports without
+   this binding use the same local dev input until the next deployment. After
+   binding, deploy and export dev again to publish password changes.
+2. Start local compute, then open **seed-test-user** on the Development map.
+   In Stack Hooks (**Test Custom Resources**), choose **Create**. Running all
+   Create hooks also executes any other enabled handlers.
+3. A missing account is created verified without sending mail. Repeat Create
+   to seed a fresh database. Existing passwords and rows are left alone.
+   Only the explicit identity-setup maintenance profile resets passwords.
+
+### Adopting these changes
+
+Older checkouts can stay on the original Compose configuration. Before adopting
+the override on framework 1.1.0, save any required data and inspect existing
+overrides. Merge only the Postgres storage change. Check the resolved Compose
+configuration for tmpfs at /var/lib/postgresql/data and no Postgres volume.
+If the base already provides tmpfs, omit the override. Reverting the override
+on the older base reconnects the original project volume after container recreation.
+
+Review the local-only declaration, handler and database adapter together.
+Keep a configured LOCAL_TEST_USER_PASSWORD. If only the obsolete password default
+has a value, transfer it into the single password field before removing the old line.
+Regenerate with npm run framework:generate. Recheck the diff and rerun generation
+after interruption. Stop on conflicting handlers or customized storage.

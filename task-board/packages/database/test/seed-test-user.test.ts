@@ -80,9 +80,9 @@ test("settings come from cdk-app/.env.dev, with the email normalized", () => {
   );
 });
 
-test("reference account uses a public email and a private password fallback", () => {
+test("reference account uses the email default and a single private password", () => {
   const privatePassword = "example-private-password";
-  const inputs = { LOCAL_TEST_USER_PASSWORD_DEFAULT: privatePassword };
+  const inputs = { LOCAL_TEST_USER_PASSWORD: privatePassword };
   assert.deepEqual(testUserSettings(localTestAccountInputs(inputs), exported), {
     status: "ready", settings: { email: "testuser@example.com", password: privatePassword },
   });
@@ -133,7 +133,7 @@ test("creates the Cognito account and its row on a fresh deployment", async () =
   assert.ok(outcome.status === "ready" && outcome.createdInCognito && outcome.createdRow);
 });
 
-test("an existing account keeps its row and gets the password from cdk-app/.env.dev", async () => {
+test("a repeated Create preserves the row and password", async () => {
   const row: UserRecord = {
     id: "id-1",
     cognitoSub: "sub-1",
@@ -148,7 +148,7 @@ test("an existing account keeps its row and gets the password from cdk-app/.env.
 
   const outcome = await seedTestUser({ settings, cognito: cognito.directory, users: users.repository });
 
-  assert.deepEqual(cognito.calls, ["password testuser@example.com"]);
+  assert.deepEqual(cognito.calls, []);
   assert.equal(users.rows.length, 1);
   assert.equal(users.rows[0].firstName, "Edited");
   assert.ok(outcome.status === "ready" && !outcome.createdInCognito && !outcome.createdRow);
@@ -158,7 +158,12 @@ test("an existing account with an unverified email is verified, and its missing 
   const users = fakeUsers();
   const cognito = fakeDirectory({ sub: "sub-1", givenName: "Ada", familyName: "Lovelace", emailVerified: false });
 
-  const outcome = await seedTestUser({ settings, cognito: cognito.directory, users: users.repository });
+  const skipped = await seedTestUser({ settings, cognito: cognito.directory, users: users.repository });
+  assert.equal(skipped.status, "skipped");
+  assert.deepEqual(cognito.calls, []);
+  assert.equal(users.rows.length, 0);
+
+  const outcome = await seedTestUser({ resetExisting: true, settings, cognito: cognito.directory, users: users.repository });
 
   assert.deepEqual(cognito.calls, ["verify testuser@example.com", "password testuser@example.com"]);
   assert.equal(users.rows[0].cognitoSub, "sub-1");
@@ -198,4 +203,76 @@ test("a row holding the email for another identity is reported, not overwritten"
   assert.equal(outcome.status, "skipped");
   assert.match(outcome.status === "skipped" ? outcome.reason : "", /different Cognito identity/);
   assert.deepEqual(users.rows, [stale]);
+});
+
+test("a fresh database gets the existing verified identity without a password reset", async () => {
+  const users = fakeUsers();
+  const cognito = fakeDirectory({ sub: "sub-1", givenName: "Test", familyName: "User", emailVerified: true });
+  const options = { settings, cognito: cognito.directory, users: users.repository };
+  assert.equal((await seedTestUser(options)).status, "ready");
+  assert.equal((await seedTestUser(options)).status, "ready");
+  assert.deepEqual(cognito.calls, []);
+  assert.equal(users.rows.length, 1);
+  assert.equal(users.rows[0].cognitoSub, "sub-1");
+});
+
+test("the local Stack Hook ignores production, Modify and Delete events", async () => {
+  const { lambdaHandler } = await import("../../../compute/custom-resources/seed-test-user/index.js");
+  await lambdaHandler({ mode: "prod", operation: "create", operationId: "test",
+    deployment: { name: "test", region: "us-east-1", account: "123456789012" } });
+  for (const operation of ["modify", "delete"] as const) {
+    await lambdaHandler({ mode: "dev", operation, operationId: "test" });
+  }
+});
+
+test("the Create hook refuses a non-Compose database before touching Cognito", async () => {
+  const { lambdaHandler } = await import("../../../compute/custom-resources/seed-test-user/index.js");
+  const prior = process.env.PRIMARY_DATABASE_URL;
+  try {
+    process.env.PRIMARY_DATABASE_URL = "postgresql://other.invalid/app_db";
+    await assert.rejects(lambdaHandler({ mode: "dev", operation: "create", operationId: "test" }),
+      /development pool and local Compose database/);
+  } finally {
+    if (prior === undefined) delete process.env.PRIMARY_DATABASE_URL;
+    else process.env.PRIMARY_DATABASE_URL = prior;
+  }
+});
+
+test("the seed hook binds dev-only email and password inputs and stays out of cloud targets", async () => {
+  const { getCloudTargets, referenceForGraph } = await import("aws-studio/config");
+  const { loadFrameworkConfig } = await import("aws-studio/config/source");
+  const { resolveLocalWorkloadEnvironment } = await import("aws-studio/local");
+  const { inputs } = await import("../../../framework-config/inputs/index.js");
+  const config = loadFrameworkConfig();
+  const { email, password } = inputs.testUser;
+  assert.equal(password.kind, "secret");
+  for (const field of [email, password]) {
+    assert.equal(referenceForGraph(field, "prod").absent, true);
+    assert.ok(!referenceForGraph(field, "dev").absent);
+  }
+  for (const mode of ["dev", "prod"] as const) {
+    assert.ok(!getCloudTargets(config, ["customResource"], mode).some(target => target.id === "seed-test-user"));
+  }
+  const manifest = {
+    version: 1 as const, mode: "dev" as const, account: "123456789012",
+    deployment: "fixture-dev", region: "us-east-1", integrations: {},
+    attributes: { '[["cognito","userPool"],"userPoolId"]': "us-east-1_fixture" },
+  };
+  const options = {
+    repositoryRoot: process.cwd(), environment: {}, manifest,
+    authored: { LOCAL_TEST_USER_EMAIL: "custom@example.com", LOCAL_TEST_USER_PASSWORD: "private-fixture" },
+  };
+  const legacy = await resolveLocalWorkloadEnvironment(config, "lambda:seed-test-user", options);
+  assert.equal(legacy.LOCAL_TEST_USER_EMAIL, "custom@example.com");
+  assert.equal(legacy.LOCAL_TEST_USER_PASSWORD, undefined);
+  assert.equal(legacy.LOCAL_TEST_USER_PASSWORD_ARN, undefined);
+  const arn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:fixture";
+  const current = await resolveLocalWorkloadEnvironment(config, "lambda:seed-test-user", {
+    ...options, authored: {}, manifest: { ...manifest, attributes: {
+      ...manifest.attributes, '[["testUser","password"],"secretArn"]': arn,
+    } },
+  });
+  assert.equal(current.LOCAL_TEST_USER_EMAIL, "testuser@example.com");
+  assert.equal(current.LOCAL_TEST_USER_PASSWORD_ARN, arn);
+  assert.equal(current.LOCAL_TEST_USER_PASSWORD, undefined);
 });

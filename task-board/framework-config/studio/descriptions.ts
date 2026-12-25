@@ -118,7 +118,9 @@ export const descriptions = {
   "envfile:prod": "Production inputs, read by production synthesis. Saving does not deploy infrastructure.",
   "framework:deployment": "Framework-managed deployment settings: the domains, mail and retention options framework-config/inputs/deployment.ts reads from the CDK inputs files at synthesis. Workloads never read them. Each file supplies its own values; none takes a default.",
   "framework:database": "Follow the project's production RDS inputs into the database. Set optional values in the selected target's input file. Unset values use the database declaration's fallbacks.",
-  "framework:local": "Framework-managed local development settings: host ports, the local AWS profile and region, warm Lambda processes and the seeded test user that Docker Compose and the local tooling read from cdk-app/.env.dev. Nothing here is deployed. None takes a default.",
+  "lambda:seed-test-user": "Run Create after local startup to provision the dev test account and its database row. Existing passwords and rows are preserved.",
+  "resource:testUser": "Development-only email and password for the manual seed-test-user Create hook.",
+  "framework:local": "Local ports, profile, region and warm Lambda settings for Docker Compose and development tooling.",
   // Framework-managed inputs: variables the framework itself reads from the CDK inputs files.
   "framework:deployment.localDevUrl": "Local frontend origin a development deployment trusts for Cognito sign-in callbacks, CORS and the local dev servers.",
   "framework:deployment.skipEmailVerification": "Development only: confirms new users without an emailed code. A production deployment refuses true, so leave it unset in cdk-app/.env.prod.",
@@ -159,8 +161,8 @@ export const descriptions = {
   "framework:database.proxyIdleClientTimeoutSeconds": "Seconds an idle client connection to RDS Proxy stays open.",
   "framework:local.localAwsProfile": "AWS profile for direct Docker Compose runs. Blank uses the default profile; npm run dev:containers selects its own with --profile.",
   "framework:local.localAwsRegion": "AWS region the local containers and invocation runner call.",
-  "framework:local.localTestUserEmail": "Test account npm run dev:containers creates, verified, in the development user pool and local database. Use an address you control: a password reset mails a code there. Never set in production.",
-  "framework:local.localTestUserPassword": "The local test account's password, 12 or more characters. Sign in with it in the browser or through npm run dev:request. Never set in production.",
+  "resource:testUser.email": "Test account that Stack Hooks → Create seeds in the development user pool and local database. Use an address you control: a password reset mails a code there. Never set in production.",
+  "resource:testUser.password": "The local test account's password, 12 or more characters. Sign in with it in the browser or through npm run dev:request. Never set in production.",
   "framework:local.localInvocationRunnerHostPort": "Host port Docker Compose publishes for the local invocation runner; change it if the port collides.",
   "framework:local.postgresHostPort": "Host port Docker Compose publishes for local PostgreSQL; change it if the port collides.",
   "framework:local.pgadminHostPort": "Host port Docker Compose publishes for pgAdmin; change it if the port collides.",
@@ -168,7 +170,7 @@ export const descriptions = {
   "framework:local.localLambdaWarmMax": "Most warm Node processes the local servers keep at once.",
   "framework:local.localLambdaWarmIdleSeconds": "Idle seconds before a warm local Node process exits.",
   "client-envfile": "Client-app environment variable mappings. Local endpoints consume declared input parameters with their Development or Production context, while identity and deployed endpoint settings reference public stack outputs. Inspect each variable's source without loading values.",
-  "local:postgres": "Local PostgreSQL service declared in docker-compose.yml. Development workloads share the application schema with production RDS; named Compose storage preserves local data.",
+  "local:postgres": "Local PostgreSQL service declared in docker-compose.yml. Development workloads share the application schema with production RDS; stopping PostgreSQL clears temporary rows. Use the Create event to seed the test account.",
 
   // Network fixtures
   "prop:vpc:application:internet-gateway": "Connects the VPC's public subnets to the internet for IPv4 and IPv6 traffic. Network settings are declared in framework-config/networks/application.ts.",
