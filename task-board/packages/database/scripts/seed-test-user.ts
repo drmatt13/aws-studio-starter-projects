@@ -7,7 +7,7 @@ import type { UserRecord, UserRepository } from "../src/contracts.js";
 /**
  * The local test user: one account in the dev Cognito pool and its row in the
  * local database, made from LOCAL_TEST_USER_EMAIL and LOCAL_TEST_USER_PASSWORD
- * in cdk-app/.env.dev whenever Compose starts. A fresh dev deployment can then be
+ * in cdk-app/.env.dev on the manual Create event. A fresh dev deployment can then be
  * signed into, in the browser or with `npm run dev:request`, without a sign-up.
  *
  * An admin-created account never fires the post-confirmation trigger, so the
@@ -98,6 +98,8 @@ export async function seedTestUser(options: {
   settings: TestUserSettings;
   cognito: TestUserDirectory;
   users: UserRepository;
+  /** Only the explicitly invoked maintenance CLI may reset an existing account. */
+  resetExisting?: boolean;
 }): Promise<SeedOutcome> {
   const { settings, cognito, users } = options;
   const { email, password } = settings;
@@ -108,6 +110,9 @@ export async function seedTestUser(options: {
     const existing = await cognito.find(email);
     if (existing) {
       account = existing;
+      if (!existing.emailVerified && !options.resetExisting) {
+        return { status: "skipped", reason: "Existing user is unverified. Refusing to change its identity." };
+      }
       if (!existing.emailVerified) {
         await cognito.markEmailVerified(email);
       }
@@ -117,8 +122,9 @@ export async function seedTestUser(options: {
       account = await cognito.create(email, password, TEST_USER_NAME);
       createdInCognito = true;
     }
-    // Every start, so the password in cdk-app/.env.dev is always the one that works.
-    await cognito.setPermanentPassword(email, password);
+    if (createdInCognito || options.resetExisting) {
+      await cognito.setPermanentPassword(email, password);
+    }
   } catch (error) {
     return { status: "skipped", reason: message(error) };
   }

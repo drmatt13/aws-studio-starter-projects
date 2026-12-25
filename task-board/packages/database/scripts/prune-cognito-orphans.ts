@@ -1,6 +1,5 @@
 /**
- * Local users outlive their Cognito pool. The postgres_data volume persists
- * across `npm run dev:containers`, while destroying and redeploying the dev
+ * Restored users can outlive their Cognito pool. Redeploying the dev
  * stack creates a new pool with new subs. A row whose sub the current pool does
  * not hold can never sign in, and it still owns its email: signing up again
  * with that address fails with CognitoIdentityConflictError. Removing those

@@ -6,6 +6,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.1055.0",
     "@repo/database": "*",
     "aws-studio": "*"
   },
