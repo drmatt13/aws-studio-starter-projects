@@ -44,12 +44,11 @@ are left detached. There is no automatic capture or restore.
 
 ### Adopting these changes
 
-Older checkouts can stay on the original Compose configuration. Before adopting
-the override on framework 1.1.0, save any required data and inspect existing
-overrides. Merge only the Postgres storage change. Check the resolved Compose
-configuration for tmpfs at /var/lib/postgresql/data and no Postgres volume.
-If the base already provides tmpfs, omit the override. Reverting the override
-on the older base reconnects the original project volume after container recreation.
+Local Postgres runs on tmpfs, set by the installed framework base, so no Compose
+override or database volume is needed. A stopped Postgres starts empty. An older
+checkout adopts this by saving any required data, updating the framework archive
+and lockfile, running npm ci and removing the old tmpfs override. Keep any other
+overrides.
 
 Review the local-only declaration, handler and database adapter together.
 Keep a configured LOCAL_TEST_USER_PASSWORD. If only the obsolete password default
