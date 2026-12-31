@@ -50,6 +50,10 @@ checkout adopts this by saving any required data, updating the framework archive
 and lockfile, running npm ci and removing the old tmpfs override. Keep any other
 overrides.
 
+pgAdmin no longer starts with local compute. Open it from **Local runtime →
+Details → Open pgAdmin** in Studio 1.1.0. On Studio 1.0.0, start local compute, then run
+`docker compose --profile pgadmin up --detach --no-deps pgadmin` in the project folder.
+
 Review the local-only declaration, handler and database adapter together.
 Keep a configured LOCAL_TEST_USER_PASSWORD. If only the obsolete password default
 has a value, transfer it into the single password field before removing the old line.
